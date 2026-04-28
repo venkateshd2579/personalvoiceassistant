@@ -1,0 +1,1210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEXUS — Executive Intelligence System</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@300;400;500;600;700&family=Exo+2:ital,wght@0,100..900;1,100..900&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --neon-blue: #00d4ff;
+    --neon-purple: #8b5cf6;
+    --neon-cyan: #06ffd2;
+    --neon-pink: #f472b6;
+    --bg-deep: #020509;
+    --bg-void: #030812;
+    --bg-card: rgba(8, 20, 40, 0.75);
+    --bg-panel: rgba(5, 15, 35, 0.85);
+    --glass-border: rgba(0, 212, 255, 0.15);
+    --glass-border-hover: rgba(0, 212, 255, 0.4);
+    --text-primary: #e2f0ff;
+    --text-secondary: rgba(160, 200, 240, 0.7);
+    --text-muted: rgba(100, 140, 180, 0.5);
+    --glow-blue: 0 0 20px rgba(0, 212, 255, 0.4), 0 0 60px rgba(0, 212, 255, 0.1);
+    --glow-purple: 0 0 20px rgba(139, 92, 246, 0.4), 0 0 60px rgba(139, 92, 246, 0.1);
+    --glow-cyan: 0 0 20px rgba(6, 255, 210, 0.4), 0 0 60px rgba(6, 255, 210, 0.1);
+    --glow-intense: 0 0 30px rgba(0, 212, 255, 0.8), 0 0 80px rgba(0, 212, 255, 0.3), 0 0 120px rgba(0, 212, 255, 0.1);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Exo 2', sans-serif;
+    background: var(--bg-void);
+    color: var(--text-primary);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  /* Animated background */
+  .bg-grid {
+    position: fixed; inset: 0; z-index: 0;
+    background-image:
+      linear-gradient(rgba(0, 212, 255, 0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0, 212, 255, 0.03) 1px, transparent 1px);
+    background-size: 60px 60px;
+    animation: gridShift 20s linear infinite;
+  }
+  @keyframes gridShift { from { background-position: 0 0; } to { background-position: 60px 60px; } }
+  .bg-orb {
+    position: fixed; border-radius: 50%; filter: blur(80px); pointer-events: none; z-index: 0;
+    animation: orbPulse 8s ease-in-out infinite alternate;
+  }
+  .bg-orb-1 { width: 600px; height: 600px; background: radial-gradient(circle, rgba(0,212,255,0.06) 0%, transparent 70%); top: -200px; right: -100px; }
+  .bg-orb-2 { width: 500px; height: 500px; background: radial-gradient(circle, rgba(139,92,246,0.06) 0%, transparent 70%); bottom: -150px; left: -100px; animation-delay: -4s; }
+  .bg-orb-3 { width: 300px; height: 300px; background: radial-gradient(circle, rgba(6,255,210,0.04) 0%, transparent 70%); top: 40%; left: 40%; animation-delay: -2s; }
+  @keyframes orbPulse { from { opacity: 0.6; transform: scale(1); } to { opacity: 1; transform: scale(1.2); } }
+  /* Glass morphism base */
+  .glass {
+    background: var(--bg-card);
+    backdrop-filter: blur(24px) saturate(180%);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    border: 1px solid var(--glass-border);
+    border-radius: 16px;
+  }
+  .glass-panel {
+    background: var(--bg-panel);
+    backdrop-filter: blur(32px) saturate(200%);
+    -webkit-backdrop-filter: blur(32px) saturate(200%);
+    border: 1px solid var(--glass-border);
+    border-radius: 20px;
+  }
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(0, 212, 255, 0.3); border-radius: 2px; }
+  /* Transitions */
+  .fade-in { animation: fadeIn 0.4s ease forwards; }
+  .slide-up { animation: slideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes slideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+  /* Mic pulse animation */
+  @keyframes micPulse {
+    0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(0, 212, 255, 0.7), 0 0 30px rgba(0, 212, 255, 0.5); }
+    50% { transform: scale(1.05); box-shadow: 0 0 0 20px rgba(0, 212, 255, 0), 0 0 60px rgba(0, 212, 255, 0.3); }
+    100% { transform: scale(1); box-shadow: 0 0 0 40px rgba(0, 212, 255, 0), 0 0 30px rgba(0, 212, 255, 0.5); }
+  }
+  @keyframes micPulseIdle {
+    0%, 100% { box-shadow: 0 0 20px rgba(0, 212, 255, 0.3), 0 0 60px rgba(0, 212, 255, 0.1); }
+    50% { box-shadow: 0 0 30px rgba(0, 212, 255, 0.5), 0 0 80px rgba(0, 212, 255, 0.2); }
+  }
+  @keyframes waveBar {
+    0%, 100% { height: 4px; }
+    50% { height: var(--h, 20px); }
+  }
+  @keyframes scanLine {
+    from { top: -2px; }
+    to { top: 100%; }
+  }
+  @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+  @keyframes typing { from { width: 0; } to { width: 100%; } }
+  @keyframes shimmer {
+    from { background-position: -200% 0; }
+    to { background-position: 200% 0; }
+  }
+  @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  @keyframes toastIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes toastOut { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(-10px); } }
+  /* Neon text */
+  .neon-text {
+    color: var(--neon-blue);
+    text-shadow: 0 0 10px rgba(0, 212, 255, 0.8), 0 0 20px rgba(0, 212, 255, 0.4);
+  }
+  .neon-purple { color: var(--neon-purple); text-shadow: 0 0 10px rgba(139, 92, 246, 0.8); }
+  .neon-cyan { color: var(--neon-cyan); text-shadow: 0 0 10px rgba(6, 255, 210, 0.8); }
+  /* Input */
+  input, textarea, select {
+    background: rgba(0, 20, 50, 0.6);
+    border: 1px solid var(--glass-border);
+    color: var(--text-primary);
+    border-radius: 10px;
+    outline: none;
+    font-family: 'Exo 2', sans-serif;
+    transition: border-color 0.3s, box-shadow 0.3s;
+  }
+  input:focus, textarea:focus, select:focus {
+    border-color: rgba(0, 212, 255, 0.5);
+    box-shadow: 0 0 0 3px rgba(0, 212, 255, 0.1), inset 0 0 20px rgba(0, 212, 255, 0.05);
+  }
+  /* Button base */
+  button { cursor: pointer; font-family: 'Exo 2', sans-serif; transition: all 0.2s; }
+  button:active { transform: scale(0.97); }
+  /* Sidebar icon */
+  .sidebar-btn {
+    width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center;
+    border: 1px solid transparent; background: transparent; position: relative; overflow: hidden;
+    transition: all 0.25s;
+  }
+  .sidebar-btn:hover, .sidebar-btn.active {
+    background: rgba(0, 212, 255, 0.1);
+    border-color: rgba(0, 212, 255, 0.3);
+    box-shadow: 0 0 15px rgba(0, 212, 255, 0.2);
+  }
+  .sidebar-btn.active { background: rgba(0, 212, 255, 0.15); border-color: rgba(0, 212, 255, 0.5); }
+  /* Toggle switch */
+  .toggle-wrap { position: relative; width: 44px; height: 24px; }
+  .toggle-wrap input { opacity: 0; width: 0; height: 0; position: absolute; }
+  .toggle-track {
+    position: absolute; inset: 0; border-radius: 12px;
+    background: rgba(0,0,0,0.5); border: 1px solid var(--glass-border);
+    transition: all 0.3s; cursor: pointer;
+  }
+  .toggle-track::after {
+    content: ''; position: absolute; left: 3px; top: 3px;
+    width: 16px; height: 16px; border-radius: 50%;
+    background: var(--text-muted); transition: all 0.3s;
+  }
+  input:checked + .toggle-track { background: rgba(0, 212, 255, 0.2); border-color: var(--neon-blue); box-shadow: 0 0 10px rgba(0, 212, 255, 0.3); }
+  input:checked + .toggle-track::after { transform: translateX(20px); background: var(--neon-blue); box-shadow: 0 0 8px rgba(0, 212, 255, 0.8); }
+  /* Skeleton loader */
+  .skeleton {
+    background: linear-gradient(90deg, rgba(0,212,255,0.05) 25%, rgba(0,212,255,0.12) 50%, rgba(0,212,255,0.05) 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s infinite;
+    border-radius: 8px;
+  }
+  /* Select dropdown */
+  select { padding: 8px 12px; width: 100%; cursor: pointer; }
+  select option { background: #0a1628; }
+  /* Chat bubbles */
+  .chat-user {
+    background: linear-gradient(135deg, rgba(139,92,246,0.25), rgba(0,212,255,0.15));
+    border: 1px solid rgba(139,92,246,0.3);
+    border-radius: 18px 18px 4px 18px;
+    box-shadow: 0 4px 20px rgba(139,92,246,0.15);
+  }
+  .chat-ai {
+    background: rgba(0, 20, 50, 0.8);
+    border: 1px solid var(--glass-border);
+    border-radius: 18px 18px 18px 4px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+  }
+  /* Scan line effect on panels */
+  .scan-panel { position: relative; overflow: hidden; }
+  .scan-panel::before {
+    content: '';
+    position: absolute; left: 0; right: 0; height: 2px; z-index: 10;
+    background: linear-gradient(90deg, transparent, rgba(0, 212, 255, 0.3), transparent);
+    animation: scanLine 4s linear infinite;
+    pointer-events: none;
+  }
+  /* HUD corner decorations */
+  .hud-corner {
+    position: relative;
+  }
+  .hud-corner::before, .hud-corner::after {
+    content: ''; position: absolute; width: 12px; height: 12px;
+    border-color: var(--neon-blue); border-style: solid; opacity: 0.5;
+  }
+  .hud-corner::before { top: -1px; left: -1px; border-width: 2px 0 0 2px; border-radius: 4px 0 0 0; }
+  .hud-corner::after { bottom: -1px; right: -1px; border-width: 0 2px 2px 0; border-radius: 0 0 4px 0; }
+  /* Particle canvas */
+  #particle-canvas { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+  /* Toast */
+  .toast-container { position: fixed; bottom: 24px; right: 24px; z-index: 9999; display: flex; flex-direction: column; gap: 8px; }
+  .toast {
+    padding: 12px 20px; border-radius: 12px; font-size: 13px; font-weight: 500;
+    backdrop-filter: blur(20px); border: 1px solid;
+    display: flex; align-items: center; gap: 10px;
+    animation: toastIn 0.3s ease forwards;
+    min-width: 220px; max-width: 320px;
+    letter-spacing: 0.3px;
+  }
+  .toast.success { background: rgba(6, 255, 210, 0.1); border-color: rgba(6, 255, 210, 0.3); color: var(--neon-cyan); }
+  .toast.info { background: rgba(0, 212, 255, 0.1); border-color: rgba(0, 212, 255, 0.3); color: var(--neon-blue); }
+  .toast.warning { background: rgba(251, 191, 36, 0.1); border-color: rgba(251, 191, 36, 0.3); color: #fbbf24; }
+  .toast.exit { animation: toastOut 0.3s ease forwards; }
+  /* Responsive */
+  @media (max-width: 768px) {
+    .dashboard-layout { flex-direction: column !important; }
+    .sidebar-desktop { display: none !important; }
+    .mobile-nav { display: flex !important; }
+  }
+  .mobile-nav { display: none; position: fixed; bottom: 0; left: 0; right: 0; z-index: 100; }
+  /* Waveform */
+  .waveform-bar {
+    width: 3px; background: var(--neon-blue); border-radius: 2px;
+    animation: waveBar calc(0.3s + var(--i) * 0.05s) ease-in-out infinite alternate;
+    transition: background 0.3s;
+  }
+</style>
+</head>
+<body>
+<canvas id="particle-canvas"></canvas>
+<div class="bg-grid"></div>
+<div class="bg-orb bg-orb-1"></div>
+<div class="bg-orb bg-orb-2"></div>
+<div class="bg-orb bg-orb-3"></div>
+<div id="root"></div>
+
+<script type="text/babel">
+const { useState, useEffect, useRef, useCallback, useMemo } = React;
+
+// ─── Mock Data ────────────────────────────────────────────────────
+const MOCK_HISTORY = [
+  { id: 1, date: '2026-04-28', time: '09:14', title: 'Market Analysis Report', summary: 'Analyzed Q1 global market trends with focus on tech sector volatility and emerging opportunities in Southeast Asia.', transcript: 'User: Analyze current market trends for Q1 2026. AI: Based on real-time data, the tech sector shows 12.3% volatility with significant corrections in semiconductor stocks...', tags: ['finance', 'analysis'], duration: '4m 32s' },
+  { id: 2, date: '2026-04-27', time: '14:52', title: 'Strategic Planning Session', summary: 'Developed a 90-day roadmap for product expansion into European markets with regulatory compliance checkpoints.', transcript: 'User: Help me create a go-to-market strategy for EU expansion. AI: For EU market entry, you should consider GDPR compliance as the foundation...', tags: ['strategy', 'planning'], duration: '8m 15s' },
+  { id: 3, date: '2026-04-27', time: '11:30', title: 'Code Architecture Review', summary: 'Reviewed microservices architecture for scalability bottlenecks and recommended event-driven patterns for inter-service communication.', transcript: 'User: Review my system architecture for scalability. AI: Your current monolithic approach has three critical bottlenecks...', tags: ['technical', 'architecture'], duration: '6m 48s' },
+  { id: 4, date: '2026-04-26', time: '16:20', title: 'Executive Summary Draft', summary: 'Drafted a 2-page executive summary for the board presentation covering KPIs, growth metrics, and forward guidance.', transcript: 'User: Draft an executive summary for our board meeting. AI: Executive Summary — Q1 2026 Performance: Revenue growth of 23% YoY...', tags: ['writing', 'executive'], duration: '3m 09s' },
+  { id: 5, date: '2026-04-25', time: '10:05', title: 'Competitive Intelligence', summary: 'Compiled competitive analysis covering 6 key players with feature matrix, pricing strategy, and market positioning insights.', transcript: 'User: Who are our main competitors and how do we compare? AI: Based on current market data, your top 6 competitors are...', tags: ['research', 'competitive'], duration: '5m 22s' },
+];
+
+const AI_RESPONSES = [
+  "Processing your request through neural networks... Based on my analysis, I've identified three critical insights that align with your strategic objectives.",
+  "Understood. Let me synthesize this information. The data suggests a 34% efficiency improvement is achievable within the current infrastructure constraints.",
+  "Analyzing contextual parameters... I recommend a phased approach: first establish baseline metrics, then implement iterative optimizations across the identified bottlenecks.",
+  "Running deep analysis on your query. The pattern recognition algorithms indicate a strong correlation between the variables you've mentioned. Here's my comprehensive assessment...",
+  "Executive Intelligence engaged. Cross-referencing against 47 million data points... The optimal strategy involves three parallel workstreams with clear dependency management.",
+];
+
+// ─── Particle System ──────────────────────────────────────────────
+function initParticles() {
+  const canvas = document.getElementById('particle-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  let particles = [];
+  const resize = () => { canvas.width = window.innerWidth; canvas.height = window.innerHeight; };
+  resize();
+  window.addEventListener('resize', resize);
+  for (let i = 0; i < 60; i++) {
+    particles.push({
+      x: Math.random() * canvas.width, y: Math.random() * canvas.height,
+      vx: (Math.random() - 0.5) * 0.3, vy: (Math.random() - 0.5) * 0.3,
+      size: Math.random() * 1.5 + 0.3,
+      opacity: Math.random() * 0.4 + 0.05,
+      color: Math.random() > 0.6 ? '0,212,255' : Math.random() > 0.5 ? '139,92,246' : '6,255,210',
+    });
+  }
+  const draw = () => {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    particles.forEach((p, i) => {
+      p.x += p.vx; p.y += p.vy;
+      if (p.x < 0) p.x = canvas.width;
+      if (p.x > canvas.width) p.x = 0;
+      if (p.y < 0) p.y = canvas.height;
+      if (p.y > canvas.height) p.y = 0;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(${p.color},${p.opacity})`; ctx.fill();
+      // Connect nearby particles
+      particles.slice(i + 1, i + 6).forEach(p2 => {
+        const dx = p.x - p2.x, dy = p.y - p2.y, dist = Math.sqrt(dx*dx + dy*dy);
+        if (dist < 100) {
+          ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p2.x, p2.y);
+          ctx.strokeStyle = `rgba(0,212,255,${0.05 * (1 - dist/100)})`; ctx.stroke();
+        }
+      });
+    });
+    requestAnimationFrame(draw);
+  };
+  draw();
+}
+
+// ─── Icons (SVG paths) ────────────────────────────────────────────
+const Icon = ({ name, size = 18, color = 'currentColor' }) => {
+  const icons = {
+    mic: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>,
+    micOff: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="1" y1="1" x2="23" y2="23"/><path d="M9 9v3a3 3 0 0 0 5.12 2.12M15 9.34V4a3 3 0 0 0-5.94-.6"/><path d="M17 16.95A7 7 0 0 1 5 12v-2m14 0v2a7 7 0 0 1-.11 1.23"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>,
+    send: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>,
+    dashboard: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>,
+    chat: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>,
+    history: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="12 8 12 12 14 14"/><path d="M3.05 11a9 9 0 1 0 .5-4.5"/><polyline points="3 3 3 9 9 9"/></svg>,
+    settings: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>,
+    logout: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>,
+    search: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>,
+    filter: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>,
+    chevronDown: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="6 9 12 15 18 9"/></svg>,
+    chevronRight: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 15 12 9 6"/></svg>,
+    zap: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>,
+    brain: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96-.46 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 4.44-1.14"/><path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96-.46 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-4.44-1.14"/></svg>,
+    eye: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>,
+    tag: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>,
+    clock: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>,
+    user: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>,
+    key: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>,
+    x: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>,
+    check: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"/></svg>,
+    info: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>,
+    wave: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M2 12s2-4 5-4 5 8 8 8 5-4 5-4"/></svg>,
+  };
+  return icons[name] || null;
+};
+
+// ─── Toast System ─────────────────────────────────────────────────
+const ToastContext = React.createContext();
+function ToastProvider({ children }) {
+  const [toasts, setToasts] = useState([]);
+  const addToast = useCallback((msg, type = 'info') => {
+    const id = Date.now();
+    setToasts(t => [...t, { id, msg, type }]);
+    setTimeout(() => setToasts(t => t.map(x => x.id === id ? { ...x, exiting: true } : x)), 2700);
+    setTimeout(() => setToasts(t => t.filter(x => x.id !== id)), 3000);
+  }, []);
+  const icons = { success: 'check', info: 'info', warning: 'zap' };
+  return (
+    <ToastContext.Provider value={addToast}>
+      {children}
+      <div className="toast-container">
+        {toasts.map(t => (
+          <div key={t.id} className={`toast ${t.type} ${t.exiting ? 'exit' : ''}`}>
+            <Icon name={icons[t.type]} size={14} />
+            {t.msg}
+          </div>
+        ))}
+      </div>
+    </ToastContext.Provider>
+  );
+}
+const useToast = () => React.useContext(ToastContext);
+
+// ─── Waveform Component ───────────────────────────────────────────
+function Waveform({ active, bars = 24, color = '#00d4ff' }) {
+  const heights = useMemo(() => Array.from({ length: bars }, () => Math.random() * 28 + 6), [bars]);
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', gap: 3, height: 40 }}>
+      {heights.map((h, i) => (
+        <div key={i} className="waveform-bar"
+          style={{
+            '--h': `${h}px`, '--i': i,
+            height: active ? h : 3,
+            background: active
+              ? `linear-gradient(to top, ${color}, rgba(0,212,255,0.3))`
+              : 'rgba(0,212,255,0.2)',
+            animationPlayState: active ? 'running' : 'paused',
+            transition: 'height 0.3s ease',
+          }}
+        />
+      ))}
+    </div>
+  );
+}
+
+// ─── Login Screen ─────────────────────────────────────────────────
+function LoginScreen({ onLogin }) {
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [focused, setFocused] = useState('');
+  const toast = useToast();
+
+  const handleSubmit = () => {
+    if (!email || !password) { toast('Enter credentials to access NEXUS', 'warning'); return; }
+    setLoading(true);
+    setTimeout(() => { setLoading(false); onLogin(); }, 1800);
+  };
+
+  return (
+    <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative', zIndex: 1 }}>
+      <div style={{ width: '100%', maxWidth: 420, padding: 24 }}>
+        {/* Logo */}
+        <div className="slide-up" style={{ textAlign: 'center', marginBottom: 40 }}>
+          <div style={{
+            width: 80, height: 80, margin: '0 auto 20px',
+            background: 'linear-gradient(135deg, rgba(0,212,255,0.15), rgba(139,92,246,0.15))',
+            border: '1px solid rgba(0,212,255,0.4)', borderRadius: 20,
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
+            boxShadow: '0 0 40px rgba(0,212,255,0.2)',
+            position: 'relative', overflow: 'hidden',
+          }}>
+            <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(135deg, transparent, rgba(0,212,255,0.05))' }} />
+            <span style={{ fontSize: 32, fontFamily: 'Rajdhani', fontWeight: 700, color: '#00d4ff', textShadow: '0 0 20px rgba(0,212,255,0.8)' }}>N</span>
+          </div>
+          <h1 style={{ fontFamily: 'Rajdhani', fontWeight: 700, fontSize: 32, letterSpacing: 8, color: '#e2f0ff', marginBottom: 4 }}>NEXUS</h1>
+          <p style={{ fontSize: 11, letterSpacing: 4, color: 'rgba(0,212,255,0.6)', textTransform: 'uppercase' }}>Executive Intelligence System</p>
+        </div>
+
+        {/* Card */}
+        <div className="glass-panel hud-corner slide-up" style={{ padding: 36, animationDelay: '0.1s' }}>
+          {/* Scan line */}
+          <div style={{ position: 'absolute', left: 0, right: 0, height: 1, background: 'linear-gradient(90deg, transparent, rgba(0,212,255,0.3), transparent)', animation: 'scanLine 3s linear infinite', pointerEvents: 'none' }} />
+
+          <p style={{ fontSize: 11, letterSpacing: 3, color: 'var(--text-muted)', marginBottom: 28, textTransform: 'uppercase' }}>Authenticate Access</p>
+
+          <div style={{ marginBottom: 16 }}>
+            <label style={{ display: 'block', fontSize: 11, letterSpacing: 2, color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: 8 }}>Neural ID</label>
+            <div style={{ position: 'relative' }}>
+              <div style={{ position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)', opacity: 0.4 }}>
+                <Icon name="user" size={15} color="#00d4ff" />
+              </div>
+              <input type="email" value={email} onChange={e => setEmail(e.target.value)}
+                onFocus={() => setFocused('email')} onBlur={() => setFocused('')}
+                placeholder="executive@nexus.ai"
+                style={{ width: '100%', padding: '12px 14px 12px 40px', fontSize: 14, letterSpacing: 0.5 }}
+              />
+            </div>
+          </div>
+
+          <div style={{ marginBottom: 28 }}>
+            <label style={{ display: 'block', fontSize: 11, letterSpacing: 2, color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: 8 }}>Access Key</label>
+            <div style={{ position: 'relative' }}>
+              <div style={{ position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)', opacity: 0.4 }}>
+                <Icon name="key" size={15} color="#00d4ff" />
+              </div>
+              <input type="password" value={password} onChange={e => setPassword(e.target.value)}
+                onKeyDown={e => e.key === 'Enter' && handleSubmit()}
+                onFocus={() => setFocused('pass')} onBlur={() => setFocused('')}
+                placeholder="••••••••••••"
+                style={{ width: '100%', padding: '12px 14px 12px 40px', fontSize: 14, letterSpacing: 2 }}
+              />
+            </div>
+          </div>
+
+          <button onClick={handleSubmit} disabled={loading}
+            style={{
+              width: '100%', padding: '14px', borderRadius: 12, border: 'none',
+              background: loading ? 'rgba(0,212,255,0.1)' : 'linear-gradient(135deg, rgba(0,212,255,0.2), rgba(139,92,246,0.2))',
+              color: '#00d4ff', fontSize: 13, fontWeight: 600, letterSpacing: 3, textTransform: 'uppercase',
+              boxShadow: loading ? 'none' : '0 0 30px rgba(0,212,255,0.2)',
+              borderTop: '1px solid rgba(0,212,255,0.3)', borderLeft: '1px solid rgba(0,212,255,0.3)',
+              display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10,
+              cursor: loading ? 'wait' : 'pointer',
+            }}>
+            {loading ? (
+              <>
+                <div style={{ width: 16, height: 16, border: '2px solid rgba(0,212,255,0.3)', borderTop: '2px solid #00d4ff', borderRadius: '50%', animation: 'spin 0.8s linear infinite' }} />
+                Authenticating...
+              </>
+            ) : (
+              <>
+                <Icon name="zap" size={15} />
+                Initialize Session
+              </>
+            )}
+          </button>
+
+          <p style={{ textAlign: 'center', marginTop: 20, fontSize: 11, color: 'var(--text-muted)', letterSpacing: 1 }}>
+            ENCRYPTED · BIOMETRIC READY · v4.2.1
+          </p>
+        </div>
+
+        {/* Stats */}
+        <div className="slide-up" style={{ display: 'flex', justifyContent: 'center', gap: 32, marginTop: 24, animationDelay: '0.2s' }}>
+          {[['99.9%', 'UPTIME'], ['2.4ms', 'LATENCY'], ['256bit', 'ENCRYPTED']].map(([val, label]) => (
+            <div key={label} style={{ textAlign: 'center' }}>
+              <div style={{ fontSize: 14, fontWeight: 700, color: '#00d4ff', fontFamily: 'JetBrains Mono', textShadow: '0 0 10px rgba(0,212,255,0.5)' }}>{val}</div>
+              <div style={{ fontSize: 9, letterSpacing: 2, color: 'var(--text-muted)' }}>{label}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── Sidebar ──────────────────────────────────────────────────────
+function Sidebar({ page, onNavigate, onLogout }) {
+  const navItems = [
+    { id: 'dashboard', icon: 'dashboard', label: 'Command Center' },
+    { id: 'chat', icon: 'chat', label: 'Chat Interface' },
+    { id: 'history', icon: 'history', label: 'Cognitive Repository' },
+    { id: 'settings', icon: 'settings', label: 'Configuration' },
+  ];
+
+  return (
+    <div className="glass-panel" style={{
+      width: 64, minHeight: '100vh', display: 'flex', flexDirection: 'column',
+      alignItems: 'center', padding: '20px 10px', gap: 8,
+      borderRadius: 0, borderLeft: 'none', borderTop: 'none', borderBottom: 'none',
+      borderRight: '1px solid var(--glass-border)',
+      background: 'rgba(2, 8, 20, 0.9)',
+      position: 'relative', zIndex: 10,
+    }}>
+      {/* Logo mark */}
+      <div style={{
+        width: 40, height: 40, borderRadius: 12, marginBottom: 20,
+        background: 'linear-gradient(135deg, rgba(0,212,255,0.2), rgba(139,92,246,0.2))',
+        border: '1px solid rgba(0,212,255,0.3)',
+        display: 'flex', alignItems: 'center', justifyContent: 'center',
+        boxShadow: '0 0 20px rgba(0,212,255,0.2)',
+      }}>
+        <span style={{ fontFamily: 'Rajdhani', fontWeight: 700, fontSize: 20, color: '#00d4ff', textShadow: '0 0 10px rgba(0,212,255,0.8)' }}>N</span>
+      </div>
+
+      {navItems.map(item => (
+        <div key={item.id} style={{ position: 'relative' }}>
+          <button className={`sidebar-btn ${page === item.id ? 'active' : ''}`}
+            onClick={() => onNavigate(item.id)}
+            title={item.label}>
+            <Icon name={item.icon} size={18} color={page === item.id ? '#00d4ff' : 'rgba(120,160,200,0.6)'} />
+            {page === item.id && (
+              <div style={{
+                position: 'absolute', right: -10, top: '50%', transform: 'translateY(-50%)',
+                width: 3, height: 20, background: '#00d4ff',
+                borderRadius: '2px 0 0 2px',
+                boxShadow: '0 0 8px rgba(0,212,255,0.8)',
+              }} />
+            )}
+          </button>
+        </div>
+      ))}
+
+      <div style={{ flex: 1 }} />
+      {/* User avatar */}
+      <div style={{ marginBottom: 8 }}>
+        <div style={{
+          width: 36, height: 36, borderRadius: '50%',
+          background: 'linear-gradient(135deg, rgba(139,92,246,0.3), rgba(0,212,255,0.3))',
+          border: '1px solid rgba(139,92,246,0.4)',
+          display: 'flex', alignItems: 'center', justifyContent: 'center',
+          fontSize: 12, fontWeight: 600, color: '#c4b5fd',
+        }}>EX</div>
+      </div>
+      <button className="sidebar-btn" onClick={onLogout} title="Logout">
+        <Icon name="logout" size={16} color="rgba(120,160,200,0.5)" />
+      </button>
+    </div>
+  );
+}
+
+// ─── Navbar ───────────────────────────────────────────────────────
+function Navbar({ page, time }) {
+  const pageNames = { dashboard: 'Command Center', chat: 'Neural Chat', history: 'Cognitive Repository', settings: 'Configuration Console' };
+  return (
+    <div style={{
+      height: 56, display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+      padding: '0 24px', borderBottom: '1px solid var(--glass-border)',
+      background: 'rgba(2, 8, 20, 0.8)', backdropFilter: 'blur(20px)',
+      position: 'relative', zIndex: 5,
+    }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+        <div style={{ width: 6, height: 6, borderRadius: '50%', background: '#00d4ff', boxShadow: '0 0 8px #00d4ff', animation: 'micPulseIdle 2s ease-in-out infinite' }} />
+        <span style={{ fontFamily: 'Rajdhani', fontWeight: 600, fontSize: 16, letterSpacing: 3, color: 'rgba(160,200,240,0.8)', textTransform: 'uppercase' }}>
+          {pageNames[page]}
+        </span>
+      </div>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6, background: 'rgba(6,255,210,0.08)', padding: '4px 12px', borderRadius: 8, border: '1px solid rgba(6,255,210,0.15)' }}>
+          <div style={{ width: 6, height: 6, borderRadius: '50%', background: '#06ffd2', boxShadow: '0 0 6px #06ffd2' }} />
+          <span style={{ fontSize: 11, letterSpacing: 2, color: '#06ffd2', fontFamily: 'JetBrains Mono' }}>LIVE</span>
+        </div>
+        <span style={{ fontFamily: 'JetBrains Mono', fontSize: 12, color: 'var(--text-muted)', letterSpacing: 1 }}>{time}</span>
+      </div>
+    </div>
+  );
+}
+
+// ─── Dashboard (Command Center) ───────────────────────────────────
+function Dashboard({ onNavigate }) {
+  const [isRecording, setIsRecording] = useState(false);
+  const [status, setStatus] = useState('standby'); // standby | listening | processing | responding
+  const [transcript, setTranscript] = useState('');
+  const [aiResponse, setAiResponse] = useState('');
+  const [summary, setSummary] = useState('');
+  const [messages, setMessages] = useState([
+    { role: 'ai', text: 'NEXUS online. Executive Intelligence System initialized. How can I assist you today?', ts: '09:00' }
+  ]);
+  const toast = useToast();
+  const transcriptRef = useRef(null);
+
+  const TRANSCRIPTS = [
+    "Analyze the current state of our quarterly revenue projections and identify the key drivers.",
+    "What are the strategic implications of the recent market shifts in the technology sector?",
+    "Summarize the critical dependencies in our product roadmap for the next 90 days.",
+  ];
+
+  const toggleRecording = () => {
+    if (isRecording) {
+      setIsRecording(false);
+      setStatus('processing');
+      toast('Processing neural input...', 'info');
+      const t = TRANSCRIPTS[Math.floor(Math.random() * TRANSCRIPTS.length)];
+      setTranscript(t);
+      setTimeout(() => {
+        setStatus('responding');
+        const r = AI_RESPONSES[Math.floor(Math.random() * AI_RESPONSES.length)];
+        setAiResponse('');
+        let i = 0;
+        const interval = setInterval(() => {
+          setAiResponse(prev => prev + r[i]);
+          i++;
+          if (i >= r.length) {
+            clearInterval(interval);
+            setStatus('standby');
+            setSummary('Key insight extracted: Strategic recommendation provided with 3 actionable items. Confidence: 94%');
+            setMessages(prev => [
+              ...prev,
+              { role: 'user', text: t, ts: new Date().toLocaleTimeString('en', {hour:'2-digit', minute:'2-digit'}) },
+              { role: 'ai', text: r, ts: new Date().toLocaleTimeString('en', {hour:'2-digit', minute:'2-digit'}) }
+            ]);
+            toast('Response generated successfully', 'success');
+          }
+        }, 18);
+      }, 1500);
+    } else {
+      setIsRecording(true);
+      setStatus('listening');
+      setTranscript('');
+      setAiResponse('');
+      toast('Listening...', 'info');
+    }
+  };
+
+  const statusLabel = { standby: 'STANDBY', listening: 'LISTENING', processing: 'PROCESSING', responding: 'RESPONDING' };
+  const statusColor = { standby: '#06ffd2', listening: '#00d4ff', processing: '#f472b6', responding: '#8b5cf6' };
+
+  return (
+    <div style={{ flex: 1, padding: 20, display: 'flex', gap: 16, overflow: 'hidden', maxHeight: 'calc(100vh - 56px)' }}>
+      {/* LEFT: Voice Panel */}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 16, width: 340, flexShrink: 0 }}>
+        {/* Mic panel */}
+        <div className="glass-panel hud-corner scan-panel" style={{ padding: 28, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 20 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <div style={{ width: 8, height: 8, borderRadius: '50%', background: statusColor[status], boxShadow: `0 0 10px ${statusColor[status]}`, animation: status !== 'standby' ? 'micPulseIdle 1s ease-in-out infinite' : 'none' }} />
+            <span style={{ fontSize: 11, letterSpacing: 3, fontFamily: 'JetBrains Mono', color: statusColor[status] }}>{statusLabel[status]}</span>
+          </div>
+
+          {/* Mic button */}
+          <button onClick={toggleRecording}
+            style={{
+              width: 100, height: 100, borderRadius: '50%', border: 'none',
+              background: isRecording
+                ? 'linear-gradient(135deg, rgba(0,212,255,0.3), rgba(139,92,246,0.3))'
+                : 'linear-gradient(135deg, rgba(0,212,255,0.1), rgba(139,92,246,0.15))',
+              position: 'relative', cursor: 'pointer',
+              animation: isRecording ? 'micPulse 1.5s ease-out infinite' : 'micPulseIdle 3s ease-in-out infinite',
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
+              transition: 'background 0.3s',
+            }}>
+            {/* Rings */}
+            {isRecording && [1,2,3].map(i => (
+              <div key={i} style={{
+                position: 'absolute', borderRadius: '50%',
+                border: `1px solid rgba(0,212,255,${0.4 - i*0.1})`,
+                width: 100 + i*30, height: 100 + i*30,
+                animation: `micPulse ${1.5 + i*0.3}s ease-out infinite`,
+                animationDelay: `${i*0.2}s`,
+              }} />
+            ))}
+            <Icon name={isRecording ? 'micOff' : 'mic'} size={36} color={isRecording ? '#00d4ff' : 'rgba(0,212,255,0.7)'} />
+          </button>
+
+          {/* Waveform */}
+          <Waveform active={isRecording || status === 'processing'} bars={28} />
+
+          <p style={{ fontSize: 12, color: 'var(--text-muted)', textAlign: 'center', letterSpacing: 0.5 }}>
+            {isRecording ? 'Tap to stop recording' : 'Tap mic to begin voice input'}
+          </p>
+
+          {/* Stats */}
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, width: '100%' }}>
+            {[['Voice', 'Active'], ['Model', 'GPT-Nexus'], ['Lang', 'EN-US'], ['Mode', 'Executive']].map(([k, v]) => (
+              <div key={k} style={{ background: 'rgba(0,0,0,0.3)', borderRadius: 8, padding: '8px 12px', border: '1px solid var(--glass-border)' }}>
+                <div style={{ fontSize: 9, letterSpacing: 2, color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: 2 }}>{k}</div>
+                <div style={{ fontSize: 12, fontFamily: 'JetBrains Mono', color: 'var(--neon-blue)' }}>{v}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Summary card */}
+        <div className="glass-panel" style={{ padding: 20, flex: 1 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 14 }}>
+            <Icon name="brain" size={14} color="#8b5cf6" />
+            <span style={{ fontSize: 11, letterSpacing: 2, color: 'rgba(139,92,246,0.8)', textTransform: 'uppercase' }}>Cognitive Summary</span>
+          </div>
+          {summary ? (
+            <div className="fade-in">
+              <p style={{ fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.7 }}>{summary}</p>
+              <div style={{ marginTop: 12, padding: '8px 12px', background: 'rgba(139,92,246,0.1)', borderRadius: 8, border: '1px solid rgba(139,92,246,0.2)' }}>
+                <span style={{ fontSize: 11, color: '#8b5cf6', letterSpacing: 1 }}>CONFIDENCE: 94%</span>
+              </div>
+            </div>
+          ) : (
+            status === 'responding' ? (
+              <div>
+                <div className="skeleton" style={{ height: 14, marginBottom: 8, width: '100%' }} />
+                <div className="skeleton" style={{ height: 14, marginBottom: 8, width: '80%' }} />
+                <div className="skeleton" style={{ height: 14, width: '60%' }} />
+              </div>
+            ) : (
+              <p style={{ fontSize: 12, color: 'var(--text-muted)', lineHeight: 1.6 }}>Cognitive summary will appear here after your voice session.</p>
+            )
+          )}
+        </div>
+      </div>
+
+      {/* RIGHT: Transcript + Response */}
+      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 16, overflow: 'hidden' }}>
+        {/* Transcript */}
+        <div className="glass-panel" style={{ padding: 20, flex: 1, overflow: 'auto' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16 }}>
+            <Icon name="wave" size={14} color="#00d4ff" />
+            <span style={{ fontSize: 11, letterSpacing: 2, color: 'rgba(0,212,255,0.7)', textTransform: 'uppercase' }}>Live Transcript</span>
+            {status === 'listening' && (
+              <div style={{ marginLeft: 'auto', display: 'flex', gap: 3 }}>
+                {[0,1,2].map(i => (
+                  <div key={i} style={{ width: 4, height: 4, borderRadius: '50%', background: '#00d4ff', animation: `blink 1s ease-in-out infinite`, animationDelay: `${i*0.2}s` }} />
+                ))}
+              </div>
+            )}
+          </div>
+          {transcript ? (
+            <div className="fade-in">
+              <p style={{ fontSize: 15, lineHeight: 1.8, color: 'var(--text-primary)', fontStyle: 'italic', borderLeft: '2px solid rgba(0,212,255,0.3)', paddingLeft: 16 }}>
+                "{transcript}"
+              </p>
+              <div style={{ marginTop: 10, fontSize: 11, color: 'var(--text-muted)', letterSpacing: 1 }}>
+                Transcribed · {new Date().toLocaleTimeString()}
+              </div>
+            </div>
+          ) : (
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: 80, gap: 8 }}>
+              {status === 'listening'
+                ? <Waveform active bars={16} />
+                : <p style={{ fontSize: 13, color: 'var(--text-muted)', textAlign: 'center' }}>Transcript will appear here during voice capture</p>
+              }
+            </div>
+          )}
+        </div>
+
+        {/* AI Response */}
+        <div className="glass-panel" style={{ padding: 20, flex: 2, overflow: 'auto' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16 }}>
+            <div style={{ width: 18, height: 18, borderRadius: 5, background: 'linear-gradient(135deg, rgba(0,212,255,0.3), rgba(139,92,246,0.3))', border: '1px solid rgba(0,212,255,0.3)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <span style={{ fontSize: 9, fontFamily: 'Rajdhani', fontWeight: 700, color: '#00d4ff' }}>AI</span>
+            </div>
+            <span style={{ fontSize: 11, letterSpacing: 2, color: 'rgba(0,212,255,0.7)', textTransform: 'uppercase' }}>NEXUS Response</span>
+          </div>
+          {aiResponse || status === 'responding' ? (
+            <div>
+              {status === 'responding' && !aiResponse && (
+                <div>
+                  <div className="skeleton" style={{ height: 14, marginBottom: 8 }} />
+                  <div className="skeleton" style={{ height: 14, marginBottom: 8, width: '85%' }} />
+                  <div className="skeleton" style={{ height: 14, width: '70%' }} />
+                </div>
+              )}
+              {aiResponse && (
+                <p className="fade-in" style={{ fontSize: 14, lineHeight: 1.9, color: 'var(--text-secondary)' }}>
+                  {aiResponse}
+                  {status === 'responding' && <span style={{ animation: 'blink 0.8s step-end infinite', color: '#00d4ff', marginLeft: 2 }}>▌</span>}
+                </p>
+              )}
+            </div>
+          ) : (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+              {messages.slice(-3).map((m, i) => (
+                <div key={i} style={{
+                  padding: '10px 14px', borderRadius: 10,
+                  background: m.role === 'user' ? 'rgba(139,92,246,0.1)' : 'rgba(0,20,50,0.5)',
+                  border: `1px solid ${m.role === 'user' ? 'rgba(139,92,246,0.2)' : 'var(--glass-border)'}`,
+                  fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.6,
+                }}>
+                  <span style={{ fontSize: 10, letterSpacing: 1, color: m.role === 'user' ? '#c4b5fd' : '#00d4ff', fontWeight: 600 }}>{m.role === 'user' ? 'EXEC' : 'NEXUS'}</span>
+                  <p style={{ marginTop: 4 }}>{m.text}</p>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── Chat Interface ───────────────────────────────────────────────
+function ChatInterface() {
+  const [messages, setMessages] = useState([
+    { id: 1, role: 'ai', text: 'NEXUS Executive Intelligence online. I\'m ready to assist you with analysis, strategy, research, and decision support. What requires your attention?', ts: '09:00' },
+  ]);
+  const [input, setInput] = useState('');
+  const [isTyping, setIsTyping] = useState(false);
+  const bottomRef = useRef(null);
+  const toast = useToast();
+
+  useEffect(() => { bottomRef.current?.scrollIntoView({ behavior: 'smooth' }); }, [messages, isTyping]);
+
+  const sendMessage = () => {
+    if (!input.trim()) return;
+    const userMsg = { id: Date.now(), role: 'user', text: input, ts: new Date().toLocaleTimeString('en', { hour: '2-digit', minute: '2-digit' }) };
+    setMessages(prev => [...prev, userMsg]);
+    setInput('');
+    setIsTyping(true);
+    setTimeout(() => {
+      setIsTyping(false);
+      const r = AI_RESPONSES[Math.floor(Math.random() * AI_RESPONSES.length)];
+      setMessages(prev => [...prev, { id: Date.now(), role: 'ai', text: r, ts: new Date().toLocaleTimeString('en', { hour: '2-digit', minute: '2-digit' }) }]);
+      toast('Response received', 'success');
+    }, 1800 + Math.random() * 1000);
+  };
+
+  return (
+    <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden', maxHeight: 'calc(100vh - 56px)' }}>
+      {/* Messages */}
+      <div style={{ flex: 1, overflow: 'auto', padding: '20px 24px', display: 'flex', flexDirection: 'column', gap: 16 }}>
+        {messages.map(m => (
+          <div key={m.id} className="fade-in" style={{ display: 'flex', gap: 12, flexDirection: m.role === 'user' ? 'row-reverse' : 'row' }}>
+            {/* Avatar */}
+            <div style={{
+              width: 34, height: 34, borderRadius: '50%', flexShrink: 0,
+              background: m.role === 'user'
+                ? 'linear-gradient(135deg, rgba(139,92,246,0.3), rgba(0,212,255,0.2))'
+                : 'linear-gradient(135deg, rgba(0,212,255,0.2), rgba(6,255,210,0.15))',
+              border: `1px solid ${m.role === 'user' ? 'rgba(139,92,246,0.4)' : 'rgba(0,212,255,0.3)'}`,
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
+              fontSize: 10, fontWeight: 700, fontFamily: 'Rajdhani',
+              color: m.role === 'user' ? '#c4b5fd' : '#00d4ff',
+            }}>
+              {m.role === 'user' ? 'EX' : 'AI'}
+            </div>
+            <div style={{ maxWidth: '68%', display: 'flex', flexDirection: 'column', gap: 6, alignItems: m.role === 'user' ? 'flex-end' : 'flex-start' }}>
+              <div className={m.role === 'user' ? 'chat-user' : 'chat-ai'} style={{ padding: '12px 18px' }}>
+                <p style={{ fontSize: 14, lineHeight: 1.8, color: 'var(--text-primary)' }}>{m.text}</p>
+              </div>
+              <span style={{ fontSize: 10, color: 'var(--text-muted)', letterSpacing: 0.5 }}>{m.ts}</span>
+            </div>
+          </div>
+        ))}
+        {isTyping && (
+          <div className="fade-in" style={{ display: 'flex', gap: 12 }}>
+            <div style={{ width: 34, height: 34, borderRadius: '50%', background: 'linear-gradient(135deg, rgba(0,212,255,0.2), rgba(6,255,210,0.15))', border: '1px solid rgba(0,212,255,0.3)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 10, fontWeight: 700, fontFamily: 'Rajdhani', color: '#00d4ff', flexShrink: 0 }}>AI</div>
+            <div className="chat-ai" style={{ padding: '14px 20px', display: 'flex', alignItems: 'center', gap: 6 }}>
+              {[0,1,2].map(i => (
+                <div key={i} style={{ width: 6, height: 6, borderRadius: '50%', background: '#00d4ff', animation: 'blink 1.2s ease-in-out infinite', animationDelay: `${i*0.2}s` }} />
+              ))}
+            </div>
+          </div>
+        )}
+        <div ref={bottomRef} />
+      </div>
+
+      {/* Input area */}
+      <div style={{ padding: '16px 24px', borderTop: '1px solid var(--glass-border)', background: 'rgba(2,8,20,0.6)', backdropFilter: 'blur(20px)' }}>
+        {/* Quick prompts */}
+        <div style={{ display: 'flex', gap: 8, marginBottom: 12, overflowX: 'auto', paddingBottom: 4 }}>
+          {['Summarize key insights', 'Create action plan', 'Analyze risks', 'Generate report'].map(q => (
+            <button key={q} onClick={() => setInput(q)}
+              style={{
+                padding: '5px 14px', borderRadius: 20, fontSize: 12, whiteSpace: 'nowrap',
+                background: 'rgba(0,212,255,0.05)', border: '1px solid rgba(0,212,255,0.2)',
+                color: 'rgba(0,212,255,0.7)', letterSpacing: 0.3, flexShrink: 0,
+              }}>
+              {q}
+            </button>
+          ))}
+        </div>
+        <div style={{ display: 'flex', gap: 12, alignItems: 'flex-end' }}>
+          <textarea value={input} onChange={e => setInput(e.target.value)}
+            onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); } }}
+            placeholder="Enter command or query..."
+            rows={1} style={{
+              flex: 1, padding: '12px 16px', fontSize: 14, resize: 'none',
+              maxHeight: 100, lineHeight: 1.6,
+              overflow: input.length > 80 ? 'auto' : 'hidden',
+            }}
+          />
+          <button onClick={sendMessage}
+            style={{
+              width: 48, height: 48, borderRadius: 12, border: 'none', flexShrink: 0,
+              background: 'linear-gradient(135deg, rgba(0,212,255,0.25), rgba(139,92,246,0.2))',
+              boxShadow: '0 0 20px rgba(0,212,255,0.2)',
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
+              borderTop: '1px solid rgba(0,212,255,0.3)', borderLeft: '1px solid rgba(0,212,255,0.2)',
+            }}>
+            <Icon name="send" size={18} color="#00d4ff" />
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── History Page ─────────────────────────────────────────────────
+function HistoryPage() {
+  const [search, setSearch] = useState('');
+  const [expanded, setExpanded] = useState(null);
+  const [filter, setFilter] = useState('all');
+  const toast = useToast();
+
+  const tags = ['all', 'finance', 'strategy', 'technical', 'writing', 'research'];
+  const filtered = MOCK_HISTORY.filter(h => {
+    const matchSearch = h.title.toLowerCase().includes(search.toLowerCase()) || h.summary.toLowerCase().includes(search.toLowerCase());
+    const matchTag = filter === 'all' || h.tags.includes(filter);
+    return matchSearch && matchTag;
+  });
+
+  return (
+    <div style={{ flex: 1, padding: 24, overflow: 'auto', maxHeight: 'calc(100vh - 56px)' }}>
+      {/* Header */}
+      <div style={{ marginBottom: 20, display: 'flex', gap: 12, flexWrap: 'wrap' }}>
+        {/* Search */}
+        <div style={{ position: 'relative', flex: 1, minWidth: 200 }}>
+          <div style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', opacity: 0.4 }}>
+            <Icon name="search" size={15} color="#00d4ff" />
+          </div>
+          <input value={search} onChange={e => setSearch(e.target.value)}
+            placeholder="Search sessions..." style={{ width: '100%', padding: '10px 14px 10px 38px', fontSize: 14 }}
+          />
+        </div>
+        {/* Tags */}
+        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+          {tags.map(tag => (
+            <button key={tag} onClick={() => setFilter(tag)}
+              style={{
+                padding: '8px 16px', borderRadius: 8, fontSize: 11, letterSpacing: 1, textTransform: 'uppercase', fontWeight: 600,
+                border: `1px solid ${filter === tag ? 'rgba(0,212,255,0.5)' : 'var(--glass-border)'}`,
+                background: filter === tag ? 'rgba(0,212,255,0.1)' : 'rgba(0,0,0,0.3)',
+                color: filter === tag ? '#00d4ff' : 'var(--text-muted)',
+                boxShadow: filter === tag ? '0 0 12px rgba(0,212,255,0.15)' : 'none',
+              }}>
+              {tag}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Stats row */}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 12, marginBottom: 20 }}>
+        {[['Total Sessions', filtered.length, '#00d4ff'], ['This Week', '3', '#8b5cf6'], ['Avg Duration', '5.6m', '#06ffd2'], ['AI Confidence', '92%', '#f472b6']].map(([k, v, c]) => (
+          <div key={k} className="glass" style={{ padding: '14px 18px' }}>
+            <div style={{ fontSize: 10, letterSpacing: 2, color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: 6 }}>{k}</div>
+            <div style={{ fontSize: 22, fontFamily: 'Rajdhani', fontWeight: 700, color: c, textShadow: `0 0 10px ${c}55` }}>{v}</div>
+          </div>
+        ))}
+      </div>
+
+      {/* Session list */}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+        {filtered.length === 0 && (
+          <div className="glass" style={{ padding: 40, textAlign: 'center' }}>
+            <p style={{ color: 'var(--text-muted)' }}>No sessions match your criteria</p>
+          </div>
+        )}
+        {filtered.map(session => (
+          <div key={session.id} className="glass fade-in"
+            style={{ overflow: 'hidden', transition: 'box-shadow 0.3s', cursor: 'pointer' }}
+            onMouseEnter={e => e.currentTarget.style.boxShadow = '0 0 20px rgba(0,212,255,0.1)'}
+            onMouseLeave={e => e.currentTarget.style.boxShadow = 'none'}
+          >
+            <div style={{ padding: '16px 20px', display: 'flex', gap: 16, alignItems: 'flex-start' }}
+              onClick={() => setExpanded(expanded === session.id ? null : session.id)}>
+              {/* Date badge */}
+              <div style={{ flexShrink: 0, background: 'rgba(0,0,0,0.4)', borderRadius: 10, padding: '8px 12px', textAlign: 'center', border: '1px solid var(--glass-border)', minWidth: 54 }}>
+                <div style={{ fontSize: 18, fontFamily: 'Rajdhani', fontWeight: 700, color: '#00d4ff', lineHeight: 1 }}>
+                  {session.date.split('-')[2]}
+                </div>
+                <div style={{ fontSize: 9, letterSpacing: 1, color: 'var(--text-muted)', marginTop: 2 }}>
+                  {new Date(session.date).toLocaleString('en', { month: 'short' }).toUpperCase()}
+                </div>
+              </div>
+              {/* Content */}
+              <div style={{ flex: 1 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 6 }}>
+                  <h3 style={{ fontSize: 15, fontWeight: 600, color: 'var(--text-primary)', letterSpacing: 0.3 }}>{session.title}</h3>
+                  <div style={{ marginLeft: 'auto', display: 'flex', gap: 6 }}>
+                    {session.tags.map(tag => (
+                      <span key={tag} style={{ fontSize: 10, padding: '2px 8px', borderRadius: 4, background: 'rgba(139,92,246,0.1)', border: '1px solid rgba(139,92,246,0.2)', color: '#c4b5fd', letterSpacing: 0.5 }}>
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+                <p style={{ fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.6 }}>{session.summary}</p>
+                <div style={{ display: 'flex', gap: 16, marginTop: 8 }}>
+                  <span style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 11, color: 'var(--text-muted)' }}>
+                    <Icon name="clock" size={11} color="#00d4ff" />{session.time}
+                  </span>
+                  <span style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 11, color: 'var(--text-muted)' }}>
+                    <Icon name="wave" size={11} color="#8b5cf6" />{session.duration}
+                  </span>
+                </div>
+              </div>
+              <div style={{ flexShrink: 0, transition: 'transform 0.3s', transform: expanded === session.id ? 'rotate(90deg)' : 'rotate(0)' }}>
+                <Icon name="chevronRight" size={16} color="var(--text-muted)" />
+              </div>
+            </div>
+            {/* Expanded */}
+            {expanded === session.id && (
+              <div className="fade-in" style={{ borderTop: '1px solid var(--glass-border)', padding: '16px 20px', background: 'rgba(0,0,0,0.2)' }}>
+                <p style={{ fontSize: 11, letterSpacing: 2, color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: 10 }}>Full Transcript</p>
+                <p style={{ fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.8, fontStyle: 'italic' }}>"{session.transcript}"</p>
+                <div style={{ display: 'flex', gap: 10, marginTop: 14 }}>
+                  <button onClick={() => toast('Session exported', 'success')} style={{ padding: '6px 16px', borderRadius: 8, fontSize: 12, background: 'rgba(0,212,255,0.08)', border: '1px solid rgba(0,212,255,0.2)', color: '#00d4ff' }}>Export</button>
+                  <button onClick={() => toast('Session deleted', 'warning')} style={{ padding: '6px 16px', borderRadius: 8, fontSize: 12, background: 'rgba(244,114,182,0.08)', border: '1px solid rgba(244,114,182,0.2)', color: '#f472b6' }}>Delete</button>
+                </div>
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ─── Settings Page ────────────────────────────────────────────────
+function SettingsPage() {
+  const [settings, setSettings] = useState({
+    voiceEnabled: true, darkMode: true, aiMode: 'executive', model: 'nexus-pro-4',
+    language: 'en-US', autoSummarize: true, saveHistory: true, notifications: false,
+    wakeWord: false, biometric: true,
+  });
+  const toast = useToast();
+  const toggle = (key) => {
+    setSettings(prev => ({ ...prev, [key]: !prev[key] }));
+    toast(`${key} updated`, 'success');
+  };
+
+  const Section = ({ title, icon, children }) => (
+    <div className="glass-panel" style={{ padding: 24, marginBottom: 16 }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 20, paddingBottom: 14, borderBottom: '1px solid var(--glass-border)' }}>
+        <Icon name={icon} size={16} color="#00d4ff" />
+        <h3 style={{ fontFamily: 'Rajdhani', fontWeight: 600, fontSize: 14, letterSpacing: 3, color: 'rgba(0,212,255,0.8)', textTransform: 'uppercase' }}>{title}</h3>
+      </div>
+      {children}
+    </div>
+  );
+
+  const Row = ({ label, sub, children }) => (
+    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 0', borderBottom: '1px solid rgba(255,255,255,0.04)' }}>
+      <div>
+        <div style={{ fontSize: 14, color: 'var(--text-primary)', marginBottom: 2 }}>{label}</div>
+        {sub && <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>{sub}</div>}
+      </div>
+      {children}
+    </div>
+  );
+
+  const Toggle = ({ k }) => (
+    <label className="toggle-wrap">
+      <input type="checkbox" checked={settings[k]} onChange={() => toggle(k)} />
+      <span className="toggle-track" />
+    </label>
+  );
+
+  return (
+    <div style={{ flex: 1, padding: 24, overflow: 'auto', maxHeight: 'calc(100vh - 56px)', maxWidth: 700, margin: '0 auto', width: '100%' }}>
+      <Section title="Voice Engine" icon="mic">
+        <Row label="Voice Input" sub="Enable microphone for voice commands"><Toggle k="voiceEnabled" /></Row>
+        <Row label="Wake Word Detection" sub="Always-on listening mode"><Toggle k="wakeWord" /></Row>
+        <Row label="Auto-Summarize" sub="Generate cognitive summary after each session"><Toggle k="autoSummarize" /></Row>
+        <Row label="Language" sub="Voice recognition language">
+          <select value={settings.language} onChange={e => { setSettings(p => ({ ...p, language: e.target.value })); toast('Language updated', 'success'); }}
+            style={{ width: 120, padding: '6px 10px', fontSize: 13 }}>
+            <option value="en-US">EN — US</option>
+            <option value="en-GB">EN — GB</option>
+            <option value="fr-FR">FR — FR</option>
+            <option value="de-DE">DE — DE</option>
+          </select>
+        </Row>
+      </Section>
+
+      <Section title="AI Configuration" icon="brain">
+        <Row label="AI Mode" sub="Optimize behavior for your use case">
+          <select value={settings.aiMode} onChange={e => { setSettings(p => ({ ...p, aiMode: e.target.value })); toast('AI mode updated', 'success'); }}
+            style={{ width: 140, padding: '6px 10px', fontSize: 13 }}>
+            <option value="executive">Executive</option>
+            <option value="analyst">Analyst</option>
+            <option value="creative">Creative</option>
+            <option value="technical">Technical</option>
+          </select>
+        </Row>
+        <Row label="Model" sub="Select intelligence model">
+          <select value={settings.model} onChange={e => { setSettings(p => ({ ...p, model: e.target.value })); toast('Model updated', 'success'); }}
+            style={{ width: 150, padding: '6px 10px', fontSize: 13 }}>
+            <option value="nexus-pro-4">NEXUS Pro 4</option>
+            <option value="nexus-ultra">NEXUS Ultra</option>
+            <option value="nexus-flash">NEXUS Flash</option>
+          </select>
+        </Row>
+      </Section>
+
+      <Section title="Privacy & Security" icon="key">
+        <Row label="Save Session History" sub="Store conversations in Cognitive Repository"><Toggle k="saveHistory" /></Row>
+        <Row label="Biometric Authentication" sub="Use fingerprint or face to unlock"><Toggle k="biometric" /></Row>
+        <Row label="Push Notifications" sub="Receive alerts for important insights"><Toggle k="notifications" /></Row>
+        <Row label="Data Retention" sub="How long to keep history">
+          <select style={{ width: 120, padding: '6px 10px', fontSize: 13 }}>
+            <option>30 days</option>
+            <option>90 days</option>
+            <option>1 year</option>
+            <option>Forever</option>
+          </select>
+        </Row>
+      </Section>
+
+      <Section title="System" icon="settings">
+        <Row label="Dark Mode" sub="Interface appearance"><Toggle k="darkMode" /></Row>
+        <Row label="Version" sub="Current build"><span style={{ fontFamily: 'JetBrains Mono', fontSize: 13, color: 'var(--text-muted)' }}>v4.2.1-beta</span></Row>
+        <Row label="Diagnostics" sub="Run system check">
+          <button onClick={() => toast('All systems operational', 'success')}
+            style={{ padding: '6px 16px', borderRadius: 8, fontSize: 12, background: 'rgba(6,255,210,0.08)', border: '1px solid rgba(6,255,210,0.2)', color: '#06ffd2' }}>
+            Run Check
+          </button>
+        </Row>
+      </Section>
+    </div>
+  );
+}
+
+// ─── Mobile Bottom Nav ────────────────────────────────────────────
+function MobileNav({ page, onNavigate }) {
+  const items = [
+    { id: 'dashboard', icon: 'dashboard' }, { id: 'chat', icon: 'chat' },
+    { id: 'history', icon: 'history' }, { id: 'settings', icon: 'settings' },
+  ];
+  return (
+    <div className="mobile-nav glass-panel" style={{ borderRadius: 0, borderLeft: 'none', borderRight: 'none', borderBottom: 'none', padding: '10px 0', justifyContent: 'space-around' }}>
+      {items.map(item => (
+        <button key={item.id} className={`sidebar-btn ${page === item.id ? 'active' : ''}`} onClick={() => onNavigate(item.id)}>
+          <Icon name={item.icon} size={20} color={page === item.id ? '#00d4ff' : 'rgba(120,160,200,0.5)'} />
+        </button>
+      ))}
+    </div>
+  );
+}
+
+// ─── Main App ─────────────────────────────────────────────────────
+function App() {
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [page, setPage] = useState('dashboard');
+  const [time, setTime] = useState('');
+
+  useEffect(() => { initParticles(); }, []);
+  useEffect(() => {
+    const update = () => {
+      const now = new Date();
+      setTime(now.toLocaleTimeString('en', { hour: '2-digit', minute: '2-digit', second: '2-digit' }));
+    };
+    update();
+    const t = setInterval(update, 1000);
+    return () => clearInterval(t);
+  }, []);
+
+  const handleLogout = () => { setIsLoggedIn(false); setPage('dashboard'); };
+
+  if (!isLoggedIn) {
+    return (
+      <ToastProvider>
+        <LoginScreen onLogin={() => setIsLoggedIn(true)} />
+      </ToastProvider>
+    );
+  }
+
+  return (
+    <ToastProvider>
+      <div className="fade-in" style={{ display: 'flex', minHeight: '100vh', position: 'relative', zIndex: 1 }}>
+        {/* Sidebar (desktop) */}
+        <div className="sidebar-desktop">
+          <Sidebar page={page} onNavigate={setPage} onLogout={handleLogout} />
+        </div>
+        {/* Main content */}
+        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+          <Navbar page={page} time={time} />
+          <div style={{ flex: 1, overflow: 'hidden', display: 'flex' }}>
+            {page === 'dashboard' && <Dashboard onNavigate={setPage} />}
+            {page === 'chat' && <ChatInterface />}
+            {page === 'history' && <HistoryPage />}
+            {page === 'settings' && <SettingsPage />}
+          </div>
+        </div>
+        {/* Mobile nav */}
+        <MobileNav page={page} onNavigate={setPage} />
+      </div>
+    </ToastProvider>
+  );
+}
+
+ReactDOM.render(<App />, document.getElementById('root'));
+</script>
+</body>
+</html>
